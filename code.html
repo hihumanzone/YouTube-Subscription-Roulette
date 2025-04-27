@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random YouTube Channel Selector</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #channel-display {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 300px;
+            max-width: 600px; /* Limit width */
+        }
+        #channel-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+            word-wrap: break-word; /* Wrap long titles */
+        }
+        #channel-link {
+            display: inline-block; /* Allows padding and margin */
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #ff0000;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        #channel-link:hover {
+            background-color: #cc0000;
+        }
+        #randomize-button {
+            margin-top: 25px;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        #randomize-button:hover {
+            background-color: #0056b3;
+        }
+        #status-message {
+            margin-top: 15px;
+            color: #555;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="channel-display">
+        <h1 style="font-size: 1.8em; margin-bottom: 20px;">Random Channel Suggestion</h1>
+        <div id="selected-channel-info">
+            <!-- Channel info will be loaded here -->
+            <p id="channel-title">Loading channels...</p>
+            <a id="channel-link" href="#" target="_blank" style="display: none;">Visit Channel</a>
+        </div>
+         <p id="status-message"></p>
+    </div>
+
+    <button id="randomize-button" disabled>Pick Another Channel</button>
+
+    <script>
+        const channelDisplayDiv = document.getElementById('selected-channel-info');
+        const channelTitleElement = document.getElementById('channel-title');
+        const channelLinkElement = document.getElementById('channel-link');
+        const randomizeButton = document.getElementById('randomize-button');
+        const statusMessageElement = document.getElementById('status-message');
+
+        let subscriptions = []; // To store the fetched channel data
+
+        // Function to display a random channel
+        function displayRandomChannel() {
+            if (subscriptions.length === 0) {
+                channelTitleElement.textContent = "No channels loaded.";
+                channelLinkElement.style.display = 'none';
+                return;
+            }
+
+            // Select a random channel
+            const randomIndex = Math.floor(Math.random() * subscriptions.length);
+            const randomChannel = subscriptions[randomIndex];
+
+            // Update the HTML elements
+            // Use bracket notation because keys have spaces/special chars
+            channelTitleElement.textContent = randomChannel['Channel Title'];
+            channelLinkElement.href = randomChannel['Channel Url'];
+            channelLinkElement.textContent = `Visit "${randomChannel['Channel Title']}"`; // More descriptive link text
+            channelLinkElement.style.display = 'inline-block'; // Show the link
+            statusMessageElement.textContent = ''; // Clear any previous status
+            statusMessageElement.classList.remove('error');
+        }
+
+        // Function to fetch and process the JSON data
+        async function loadChannels() {
+            try {
+                const response = await fetch('subscriptions.json'); // Fetch the local JSON file
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                subscriptions = await response.json(); // Parse the JSON data
+
+                if (!Array.isArray(subscriptions) || subscriptions.length === 0) {
+                     throw new Error("JSON data is not a valid array or is empty.");
+                }
+
+                // Initial display
+                displayRandomChannel();
+                randomizeButton.disabled = false; // Enable the button
+                statusMessageElement.textContent = `Loaded ${subscriptions.length} channels.`;
+
+            } catch (error) {
+                console.error('Error loading or parsing subscriptions.json:', error);
+                channelTitleElement.textContent = 'Failed to load channels.';
+                channelLinkElement.style.display = 'none';
+                statusMessageElement.textContent = `Error: ${error.message}. Make sure 'subscriptions.json' is in the same folder and is valid JSON.`;
+                statusMessageElement.classList.add('error');
+                randomizeButton.disabled = true; // Keep button disabled on error
+            }
+        }
+
+        // Add event listener to the button
+        randomizeButton.addEventListener('click', displayRandomChannel);
+
+        // Initial load when the script runs
+        loadChannels();
+
+    </script>
+
+</body>
+</html>
