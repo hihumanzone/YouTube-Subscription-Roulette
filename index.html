@@ -20,6 +20,16 @@
             --border-radius: 12px;
             --box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             --transition: all 0.3s ease;
+
+            /* Dark Theme Variables */
+            --dark-bg-color: #1a1a1a;
+            --dark-card-bg: #2c2c2c;
+            --dark-text-primary: #e0e0e0;
+            --dark-text-secondary: #b0b0b0;
+            --dark-primary-color: #5a7fee;
+            --dark-primary-hover: #4a69d4;
+            --dark-secondary-color: #ff7f7f;
+            --dark-secondary-hover: #ff6a6a;
         }
 
         * {
@@ -34,10 +44,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            height: 100vh; /* Changed from min-height */
+            width: 100%; /* Added */
             background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
             margin: 0;
-            padding: 20px;
+            padding: 0; /* Changed from 20px */
             color: var(--text-primary);
         }
 
@@ -47,11 +58,14 @@
             border-radius: var(--border-radius);
             box-shadow: var(--box-shadow);
             text-align: center;
-            min-width: 320px;
+            /* min-width: 320px; Removed */
             max-width: 600px;
-            width: 100%;
+            width: calc(100% - 40px); /* Ensure padding doesn't cause overflow */
+            margin: 20px; /* Add margin to compensate for body padding removal */
             position: relative;
-            overflow: hidden;
+            /* overflow: hidden; Changed to allow vertical scroll */
+            overflow-y: auto; /* Added for internal vertical scroll */
+            max-height: calc(100vh - 40px); /* Ensure it doesn't overflow viewport vertically */
             transition: var(--transition);
         }
 
@@ -165,8 +179,11 @@
         
         @media (max-width: 480px) {
             #channel-display {
-                padding: 30px 20px;
-                min-width: 280px;
+                padding: 20px 15px; /* Adjusted padding */
+                /* min-width: 280px; Removed */
+                width: calc(100% - 30px); /* Ensure padding doesn't cause overflow */
+                margin: 15px; /* Adjust margin for smaller screens */
+                max-height: calc(100vh - 30px); /* Adjust max-height */
             }
             
             h1 {
@@ -179,6 +196,59 @@
             
             #randomize-button {
                 padding: 12px 24px;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: var(--dark-bg-color);
+                --card-bg: var(--dark-card-bg);
+                --text-primary: var(--dark-text-primary);
+                --text-secondary: var(--dark-text-secondary);
+                --primary-color: var(--dark-primary-color);
+                --primary-hover: var(--dark-primary-hover);
+                --secondary-color: var(--dark-secondary-color);
+                --secondary-hover: var(--dark-secondary-hover);
+                --box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            }
+
+            body {
+                background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%);
+            }
+
+            #channel-display:hover {
+                box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            }
+
+            #channel-display::before {
+                background: linear-gradient(90deg, var(--dark-primary-color), var(--dark-secondary-color));
+            }
+            
+            h1::after {
+                background: linear-gradient(90deg, var(--dark-primary-color), var(--dark-secondary-color));
+            }
+
+            #channel-link {
+                color: var(--dark-text-primary); 
+                box-shadow: 0 4px 15px rgba(255, 127, 127, 0.3); /* Using specific RGB values from --dark-secondary-color for alpha */
+            }
+
+            #channel-link:hover {
+                box-shadow: 0 6px 20px rgba(255, 106, 106, 0.4); /* Using specific RGB values from --dark-secondary-hover for alpha */
+            }
+
+            #randomize-button {
+                color: var(--dark-text-primary);
+                box-shadow: 0 4px 15px rgba(90, 127, 238, 0.3); /* Using specific RGB values from --dark-primary-color for alpha */
+            }
+
+            #randomize-button:hover {
+                box-shadow: 0 6px 20px rgba(74, 105, 212, 0.4); /* Using specific RGB values from --dark-primary-hover for alpha */
+            }
+
+            .error {
+                background-color: rgba(231, 76, 60, 0.2); /* Darker background for error */
+                color: #f88; /* Lighter error text */
             }
         }
     </style>
