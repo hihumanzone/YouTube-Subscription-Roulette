@@ -3,9 +3,13 @@
   "name": "YouTube Subscription Roulette",
   "version": "1.0.0",
   "description": "Randomly pick a channel from your YouTube subscriptions",
-  "author": "Your Name",
-  "permissions": [],
-  "host_permissions": [],
+  "permissions": ["storage", "tabs"],
+  "action": {
+    "default_title": "Subscription Roulette"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
